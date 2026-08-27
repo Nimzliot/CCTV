@@ -10,27 +10,27 @@ This repository now includes:
 - npm
 
 ## 1) Run Backend (FastAPI)
-```powershell
+First change directory into the `backend` folder:
+```bash
 cd backend
-./start.ps1
+python -m venv .venv
+# Activate venv (.venv\Scripts\activate on Windows)
+pip install -r requirements.txt
+uvicorn app:app --reload --host 0.0.0.0 --port 8000
 ```
-Backend runs at `http://localhost:8000`.
+*Note: If running uvicorn from the root directory instead of inside `backend/`, run:*
+```bash
+uvicorn backend.app:app --reload --host 0.0.0.0 --port 8000
+```
 
 ## 2) Run Frontend (Next.js)
-Create `.env.local` in repo root:
-```env
-NEXT_PUBLIC_BACKEND_URL=http://localhost:8000
-NEXT_PUBLIC_SUPABASE_URL=your_supabase_project_url
-NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
-```
-
-Then run:
-```powershell
-cd ..\
+In the project root directory:
+```bash
 npm install
 npm run dev
 ```
-Frontend runs at `http://localhost:9002`.
+Frontend runs at `http://localhost:3000`.
+
 
 ## Auth Flow
 - `/dashboard` is protected by Supabase login.
