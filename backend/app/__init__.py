@@ -49,6 +49,9 @@ async def startup_event() -> None:
     )
     app.state.camera_manager = camera_manager
     app.state.ws_manager = ws_manager
+    app.state.notifier = notifier
+    app.state.settings = settings
+
 
 
 @app.on_event("shutdown")

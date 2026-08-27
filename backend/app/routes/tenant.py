@@ -6,7 +6,9 @@ from fastapi import APIRouter, Depends, File, HTTPException, Query, Request, Res
 from fastapi.responses import StreamingResponse
 
 from ..auth import get_tenant_dependency
+from ..notifier import SmsNotifier
 from ..schemas import (
+
     ActionResponse,
     AlertResponse,
     CameraCreateRequest,
@@ -242,8 +244,23 @@ def tenant_list_vehicles(tenant: dict = Depends(get_tenant_dependency)) -> list[
     return [VehicleResponse(**row) for row in rows]
 
 
+def _get_notifier(request: Request) -> SmsNotifier:
+    if hasattr(request.app.state, "notifier") and request.app.state.notifier is not None:
+        return request.app.state.notifier
+    from ..config import get_settings
+    return SmsNotifier(settings=get_settings())
+
+
+def _get_settings(request: Request):
+    if hasattr(request.app.state, "settings") and request.app.state.settings is not None:
+        return request.app.state.settings
+    from ..config import get_settings
+    return get_settings()
+
+
 @router.post("/vehicles", response_model=VehicleResponse)
 def tenant_create_vehicle(
+
     payload: VehicleCreateRequest,
     request: Request,
     tenant: dict = Depends(get_tenant_dependency),
@@ -259,7 +276,7 @@ def tenant_create_vehicle(
     )
     # Send email notification to client recipients
     recipients = get_tenant_email_recipients(tenant["id"])
-    notifier = request.app.state.notifier
+    notifier = _get_notifier(request)
     notifier.send_vehicle_alert(
         camera_id=camera_id,
         vehicle_type=payload.vehicle_type,
@@ -293,7 +310,7 @@ def tenant_send_vehicle_email(
         raise HTTPException(status_code=404, detail="Vehicle detection record not found")
 
     recipients = get_tenant_email_recipients(tenant["id"])
-    notifier = request.app.state.notifier
+    notifier = _get_notifier(request)
     notifier.send_vehicle_alert(
         camera_id=vehicle["camera_id"],
         vehicle_type=vehicle["vehicle_type"],
@@ -312,7 +329,7 @@ def tenant_get_email_settings(
     tenant: dict = Depends(get_tenant_dependency),
 ) -> EmailSettingsResponse:
     recipients = get_tenant_email_recipients(tenant["id"])
-    settings = request.app.state.settings
+    settings = _get_settings(request)
     return EmailSettingsResponse(
         recipients=recipients,
         smtp_user=settings.smtp_user or "configured-in-env",
@@ -327,7 +344,7 @@ def tenant_update_email_settings(
     tenant: dict = Depends(get_tenant_dependency),
 ) -> EmailSettingsResponse:
     updated_recipients = set_tenant_email_recipients(tenant["id"], payload.recipients)
-    settings = request.app.state.settings
+    settings = _get_settings(request)
     return EmailSettingsResponse(
         recipients=updated_recipients,
         smtp_user=settings.smtp_user or "configured-in-env",
@@ -345,10 +362,11 @@ def tenant_send_test_email(
     if not recipients:
         raise HTTPException(status_code=400, detail="No client recipient emails configured")
 
-    notifier = request.app.state.notifier
+    notifier = _get_notifier(request)
     success = notifier.send_test_email(recipients)
     if success:
         return ActionResponse(detail=f"Test email sent successfully to {', '.join(recipients)}")
     else:
         return ActionResponse(detail=f"Test email logged locally for {', '.join(recipients)} (Check backend/local_notifications.log)")
+
 
