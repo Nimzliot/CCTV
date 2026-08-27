@@ -1,0 +1,41 @@
+# Node / Next
+node_modules/
+.next/
+out/
+dist/
+*.tsbuildinfo
+
+# Env secrets
+.env
+.env.*
+!.env.example
+!.env.local.example
+backend/.env
+backend/.env.*
+
+# Python
+.venv/
+backend/.venv/
+__pycache__/
+*.pyc
+
+# Models & Media
+*.pt
+backend/*.pt
+demo.mp4
+
+# Runtime uploads/logs/evidence/models
+uploads/
+backend/uploads/
+evidence/
+backend/evidence/
+backend/local_notifications.log
+*.log
+
+# OS/Editor/IDX
+.DS_Store
+Thumbs.db
+.vscode/
+.idx/
+.modified
+
