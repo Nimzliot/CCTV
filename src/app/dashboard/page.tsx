@@ -515,26 +515,27 @@ export default function DashboardPage() {
               <div>
                 <CardTitle className="font-headline text-lg flex items-center gap-2">
                   <Car className="h-5 w-5 text-primary" />
-                  Vehicle & License Plate Recognition (ANPR)
+                  Real-Time Vehicle & License Plate Recognition (ANPR)
                 </CardTitle>
                 <CardDescription>
-                  YOLOv8 vehicle detection & license plate parsing. Detected vehicles trigger email notifications to all configured client receivers.
+                  Automatic live YOLOv8 vehicle detection & license plate OCR. Real-time camera detections automatically trigger email notifications to all configured client receivers.
                 </CardDescription>
               </div>
-              <Button size="sm" onClick={() => setShowAddPlateModal(true)} className="glow-pill gap-1.5 shrink-0">
+              <Button size="sm" onClick={() => setShowAddPlateModal(true)} variant="outline" className="gap-1.5 shrink-0 border-primary/30">
                 <Plus className="h-4 w-4" />
-                Add Demo Plate Log
+                Manual Test Plate Log
               </Button>
             </CardHeader>
             <CardContent>
               {vehicles.length === 0 ? (
                 <div className="py-8 text-center text-muted-foreground space-y-2">
                   <Car className="h-8 w-8 mx-auto text-muted-foreground/40" />
-                  <p className="text-sm font-medium">No vehicle detections logged yet.</p>
+                  <p className="text-sm font-medium">No live vehicle detections logged yet.</p>
                   <p className="text-xs text-muted-foreground">
-                    Start a camera feed or click &quot;Add Demo Plate Log&quot; above to simulate a vehicle detection.
+                    Start a live camera stream under &quot;Cameras&quot; below to begin automated vehicle & license plate detection.
                   </p>
                 </div>
+
               ) : (
                 <div className="overflow-x-auto">
                   <Table>
